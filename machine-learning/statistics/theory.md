@@ -509,10 +509,32 @@ Total expected prediction error ≈ bias² + variance + irreducible error.
 Correlation alone does not prove causation. Common traps:
 
 - **Confounders** — a third factor drives both (ice cream sales and drowning both rise in summer because of temperature)
-- **Reverse causality** — Y causes X, but you modeled X → Y
-- **Selection bias** — who enters the dataset creates a fake link
+- **Reverse causality** — Y causes X, but you modeled X → Y (sicker patients visit doctors more, so "doctor visits" look harmful)
+- **Selection bias** — who enters the dataset creates a fake link (only people who finish a course are rated, so the course looks better than it is)
+- **Collider bias** — conditioning on a shared outcome creates a link that is not really there (among hospital patients, two unrelated diseases can look negatively related because being admitted requires having at least one)
+- **Spurious trends** — two series rise over time for unrelated reasons (ice cream consumption and shark attacks both rise each summer; the calendar is the hidden driver)
+
+### What causation means
+
+Causation compares two versions of the same unit: what happened with *X* versus what would have happened to that same unit had *X* been different, with everything else unchanged. This "what would have happened" outcome is the **counterfactual**, and it is never observed directly. Every causal method is a way to estimate it.
+
+### How to establish causation
+
+| Approach | Idea | Main risk |
+| --- | --- | --- |
+| **Randomized controlled trial (A/B test)** | Random assignment balances confounders on average, so the only systematic difference is the treatment | Poor randomization, interference between units, too few units to detect the effect |
+| **Matching / propensity scores** | Compare treated and untreated units that look alike on observed variables | Unmeasured confounders stay hidden |
+| **Difference-in-differences** | Compare the change over time in a treated group with the change in a comparable untreated group | Assumes both groups would have trended in parallel without treatment |
+| **Instrumental variables** | Use a variable that moves *X* but affects *Y* only through *X* | Hard to find a valid instrument; weak instruments mislead |
+| **Regression discontinuity** | Units just above and below a cutoff are similar, except for treatment | Effect is local to the cutoff |
 
 Causal claims need design (randomized experiments, natural experiments) or careful assumptions — not just pairwise correlations or high feature importance.
+
+### Causation in ML
+
+- **Prediction** only needs correlation to hold in the data you will deploy on. A model can predict well from a proxy with no causal effect.
+- **Intervention** (pricing, recommendations, treatments, policy) needs causation. Changing a feature the model relies on can break it, because the feature may only have been a signal of the true cause.
+- **Feature importance** shows what the model uses, not what causes the outcome.
 
 ## Why this matters for ML
 

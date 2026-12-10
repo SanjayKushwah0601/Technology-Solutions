@@ -642,7 +642,7 @@ In the running example, the ranks match exactly, so ρ = **1**: the relationship
 - **Correlation with the target:** a fast screen for useful features. A near-perfect correlation can signal **target leakage**, where the feature contains information from the future.
 - **Covariance matrix:** the core object in PCA and in Gaussian models.
 
-Correlation is not causation. See [Theory → Correlation vs causation](./theory.md#correlation-vs-causation).
+**Correlation is not causation.** A large *r* only says the two variables move together in this sample. It does not say that *X* produces *Y*. A third variable (a confounder) can drive both, the arrow can point the other way, or the sample itself can create the link. Showing that *X* causes *Y* needs a design such as a randomized experiment, not just a coefficient. See [Theory → Correlation vs causation](./theory.md#correlation-vs-causation) for the traps and methods.
 
 ## Common displays
 

@@ -385,6 +385,68 @@ So **75%** of scores are ≤ 6 (end of the 4–6 bin).
 
 **Rule of thumb:** if mean and median differ a lot, check skew and outliers before trusting the mean.
 
+## Outliers
+
+An **outlier** is a value far enough from the rest of the data to look suspicious. Outliers are not automatically wrong. They may be data-entry errors, rare but real events, or members of a different group. Flag them first, then decide what to do.
+
+Running example: `{2, 4, 4, 4, 5, 5, 7, 90}` (*n* = 8).
+
+### Detect with the IQR rule
+
+Compute the fences:
+
+- Lower fence = Q1 − 1.5 × IQR
+- Upper fence = Q3 + 1.5 × IQR
+
+Values outside the fences are **candidate outliers**. This is the same rule that sets the whiskers on a box plot (see [`statistical-plots.md`](./statistical-plots.md#box-plots)).
+
+**Example:** Q1 = 4, Q3 = 6, IQR = 2.
+- Lower fence = 4 − 3 = **1**
+- Upper fence = 6 + 3 = **9**
+- 2 is inside the fences. **90 is flagged.**
+
+**Why it works well:** the quartiles and IQR are resistant to extreme values, so the outlier does not hide itself.
+
+### Detect with z-scores (use with care)
+
+**Formula:** z = (x − x̄) / s. A common rule flags |z| > 3.
+
+**Caveat:** the mean and SD are themselves pulled by the outlier, so z-scores can miss it. For example, on the running data x̄ ≈ 15.1 and s ≈ 30.3, so 90 has z ≈ **2.47**, below 3, and is not flagged.
+
+This is not a fluke. With the sample SD, the largest possible |z| is (*n* − 1) / √*n*. For *n* ≤ 10, that is always below 3, so the |z| > 3 rule can never fire on a small sample. Prefer the IQR rule for small *n*.
+
+| | |
+| --- | --- |
+| **Use when** | Roughly symmetric data with a large sample (*n* greater than about 30) |
+| **Avoid when** | Small samples, skewed data, or several outliers at once (they inflate the SD and mask each other) |
+
+### Investigate before you act
+
+Ask why the value is extreme:
+
+1. **Is it an error?** A typo (90 instead of 9.0), a unit mix-up (grams vs kilograms), a sensor glitch, or a bad join.
+2. **Is it a different population?** For example, a bulk-buyer order mixed into retail data, or a test account.
+3. **Is it real and meaningful?** A fraud spike, a viral product, or a true outage.
+
+Check the source system, the row's other fields, and whether the value repeats. Never delete a point just because it makes the result look better.
+
+### Handle outliers
+
+| Situation | What to do |
+| --- | --- |
+| Confirmed error | Correct it if you can find the true value; otherwise remove it and note the removal |
+| Real but not part of the question (for example, a test account) | Exclude it, and say so in the report |
+| Real and important | Keep it. Summarize with the median and IQR, and investigate it separately |
+| Skewed but valid data | Transform it (for example, log scale) so the spread is more even |
+| You want to keep every row but limit its pull | **Winsorize**: cap values at a chosen percentile (for example, 1st and 99th) |
+| You want an average that ignores the tails | **Trimmed mean**: drop the top and bottom *x*% (for example, 5%), then average the rest |
+
+**Reporting rule:** when an outlier changes the conclusion, report results **with and without** it, and state how you handled it.
+
+**Running example, handled two ways:**
+- Keep 90 and report the median: **4.5** (mean 15.1 is misleading).
+- Remove 90 as a confirmed error: `{2, 4, 4, 4, 5, 5, 7}` gives mean = 31 / 7 ≈ **4.4** and median = **4**.
+
 ## Common displays
 
 | Plot | Use |

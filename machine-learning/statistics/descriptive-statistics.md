@@ -447,6 +447,136 @@ Check the source system, the row's other fields, and whether the value repeats. 
 - Keep 90 and report the median: **4.5** (mean 15.1 is misleading).
 - Remove 90 as a confirmed error: `{2, 4, 4, 4, 5, 5, 7}` gives mean = 31 / 7 ≈ **4.4** and median = **4**.
 
+## Covariance and correlation
+
+These measure how two numeric variables **move together**. Covariance is the raw measure. Correlation rescales it to a fixed range so you can compare strength across pairs.
+
+Running example: hours studied (*x*) and exam score (*y*) for five students.
+
+| Student | x (hours) | y (score) |
+| --- | --- | --- |
+| 1 | 1 | 52 |
+| 2 | 2 | 58 |
+| 3 | 3 | 65 |
+| 4 | 4 | 70 |
+| 5 | 5 | 80 |
+
+Means: x̄ = 3, ȳ = 65.
+
+### Covariance
+
+**Formula:**
+
+- Population: cov(x, y) = Σ (xᵢ − x̄)(yᵢ − ȳ) / N
+- Sample: s_xy = Σ (xᵢ − x̄)(yᵢ − ȳ) / (n − 1)
+
+Use *n − 1* for data you collected, for the same reason as variance (see [Why divide by n − 1](#why-divide-by-n--1-not-n)).
+
+**Easy steps:**
+
+1. Find each x deviation (x − x̄) and each y deviation (y − ȳ).
+2. Multiply the two deviations in each row.
+3. Add the products.
+4. Divide by (*n* − 1).
+
+**Worked example:**
+
+| x | y | x − 3 | y − 65 | Product |
+| --- | --- | --- | --- | --- |
+| 1 | 52 | −2 | −13 | 26 |
+| 2 | 58 | −1 | −7 | 7 |
+| 3 | 65 | 0 | 0 | 0 |
+| 4 | 70 | 1 | 5 | 5 |
+| 5 | 80 | 2 | 15 | 30 |
+| | | | **Sum** | **68** |
+
+s_xy = 68 / (5 − 1) = **17.0**
+
+**Reading the sign:**
+
+- **Positive:** when x is above its mean, y tends to be above its mean.
+- **Negative:** when x is above its mean, y tends to be below its mean.
+- **Near zero:** no linear co-movement.
+
+**Limitation:** covariance depends on units. Measuring hours in minutes multiplies covariance by 60 without changing the relationship. That is why correlation is used to compare strength.
+
+| | |
+| --- | --- |
+| **Use when** | You need a building block for correlation, regression slopes, PCA, or risk models |
+| **Avoid when** | You want to compare strength across pairs with different units |
+
+### Pearson correlation coefficient
+
+Pearson's *r* divides covariance by both standard deviations, so the units cancel out.
+
+**Formula:**
+
+r = s_xy / (s_x · s_y) = Σ (xᵢ − x̄)(yᵢ − ȳ) / √[ Σ(xᵢ − x̄)² · Σ(yᵢ − ȳ)² ]
+
+The (*n* − 1) terms cancel, so both forms give the same value.
+
+**Easy steps (reusing the sums above):**
+
+1. Sum of products = 68.
+2. Σ(x − x̄)² = 4 + 1 + 0 + 1 + 4 = 10.
+3. Σ(y − ȳ)² = 169 + 49 + 0 + 25 + 225 = 468.
+4. r = 68 / √(10 × 468) = 68 / √4680 ≈ 68 / 68.41 ≈ **0.99**.
+
+**Check with standard deviations:** s_x = √2.5 ≈ 1.58 and s_y = √117 ≈ 10.82, so r = 17.0 / (1.58 × 10.82) ≈ **0.99**.
+
+**Properties:**
+
+- **Range:** −1 ≤ r ≤ 1.
+- **Unitless:** unchanged if you rescale either variable (hours or minutes, points or percent).
+- **Symmetric:** r(x, y) = r(y, x).
+- **Linear only:** it measures straight-line association, not curves.
+- **±1:** every point lies exactly on a line.
+
+**Rough strength guide** (conventions vary by field):
+
+| \|r\| | Strength |
+| --- | --- |
+| 0 to 0.1 | Negligible |
+| 0.1 to 0.3 | Weak |
+| 0.3 to 0.5 | Moderate |
+| Above 0.5 | Strong |
+
+Our example, r ≈ 0.99, is a **very strong positive linear** relationship. The coefficient of determination r² ≈ 0.99 means about 99% of the variation in score is linearly associated with hours studied.
+
+**Pearson's assumptions:** both variables are numeric and continuous (or close to it), the relationship is roughly linear, and there are no strong outliers.
+
+### When Pearson's r misleads
+
+| Trap | Example | What to do |
+| --- | --- | --- |
+| **Zero r, strong relationship** | *x* = {−2, −1, 0, 1, 2} and *y* = *x*² = {4, 1, 0, 1, 4}. r = 0, yet *y* is fully determined by *x* | Plot the data. The pattern is a curve |
+| **One outlier drives r** | Add one student at (10, 30). r drops from about 0.99 to about **−0.50** | Check for outliers first (see [Outliers](#outliers)). Report r with and without the point |
+| **Clusters mixed together** | Two groups with different trends combined | Split by group, then compute r for each |
+
+Always plot the pairs before trusting a coefficient. See [Scatter plots](./statistical-plots.md#scatter-plots-and-their-types) for pattern types.
+
+### Spearman rank correlation
+
+Spearman's ρ (rho) is Pearson's r computed on **ranks** instead of raw values.
+
+**Easy steps:**
+
+1. Rank the x values (1 = smallest). Give tied values the average of their ranks.
+2. Rank the y values the same way.
+3. Compute Pearson's r on the two rank lists.
+
+**Use when:** the relationship is monotonic but not straight (always rising or always falling), the data are ordinal (for example, 1–5 ratings), or outliers are present.
+
+In the running example, the ranks match exactly, so ρ = **1**: the relationship is perfectly monotonic.
+
+### Covariance and correlation in ML
+
+- **Correlation matrix (EDA):** a quick view of how every pair of features moves together. Two inputs with |r| near 1 are redundant, which causes multicollinearity in linear models.
+- **Correlation with the target:** a fast screen for useful features. A near-perfect correlation can signal **target leakage**, where the feature contains information from the future.
+- **Covariance matrix:** the core object in PCA and in Gaussian models.
+
+Correlation is not causation. See [Theory → Correlation vs causation](./theory.md#correlation-vs-causation).
+
 ## Common displays
 
 | Plot | Use |

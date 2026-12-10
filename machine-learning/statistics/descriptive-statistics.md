@@ -28,7 +28,12 @@ Three common ways to describe a “typical” value: **mean**, **median**, and *
 
 ### Mean
 
-Sum of values divided by count: **x̄ = (x₁ + x₂ + … + xₙ) / n**.
+Sum of values divided by count.
+
+**Formula:**
+
+- Population: **μ = (x₁ + x₂ + … + x_N) / N** (true mean of the full population)
+- Sample: **x̄ = (x₁ + x₂ + … + xₙ) / n** (mean of the data you collected)
 
 | | |
 | --- | --- |
@@ -170,7 +175,10 @@ s² ≈ **4.57**. Units are “score²” — hard to interpret alone. The *n �
 
 ### Standard deviation (SD)
 
-**Formula:** SD = √variance → sample **s = √s²**, population **σ = √σ²**.
+**Formula:** SD = √variance.
+
+- Population: **σ = √σ² = √[ Σ (xᵢ − μ)² / N ]**
+- Sample: **s = √s² = √[ Σ (xᵢ − x̄)² / (n − 1) ]**
 
 **Easy steps:** compute variance → take the square root. Same units as the data.
 
@@ -523,7 +531,7 @@ Means: x̄ = 3, ȳ = 65.
 
 **Formula:**
 
-- Population: cov(x, y) = Σ (xᵢ − x̄)(yᵢ − ȳ) / N
+- Population: cov(x, y) = Σ (xᵢ − μₓ)(yᵢ − μᵧ) / N, where μ is the true mean
 - Sample: s_xy = Σ (xᵢ − x̄)(yᵢ − ȳ) / (n − 1)
 
 Use *n − 1* for data you collected, for the same reason as variance (see [Why divide by n − 1](#why-divide-by-n--1-not-n)).
@@ -567,9 +575,12 @@ Pearson's *r* divides covariance by both standard deviations, so the units cance
 
 **Formula:**
 
-r = s_xy / (s_x · s_y) = Σ (xᵢ − x̄)(yᵢ − ȳ) / √[ Σ(xᵢ − x̄)² · Σ(yᵢ − ȳ)² ]
+- **Population** (true means μ, divide by *N*):
+  ρ(x, y) = cov(x, y) / (σₓ · σᵧ) = cov(x, y) / (√var(x) · √var(y)), where cov(x, y) = Σ (xᵢ − μₓ)(yᵢ − μᵧ) / N
+- **Sample** (means x̄ and ȳ, divide by *n* − 1):
+  r = s_xy / (s_x · s_y) = Σ (xᵢ − x̄)(yᵢ − ȳ) / √[ Σ(xᵢ − x̄)² · Σ(yᵢ − ȳ)² ]
 
-The (*n* − 1) terms cancel, so both forms give the same value.
+ρ (rho) is the population symbol and *r* is the sample estimate. The divisor cancels between the covariance and the two standard deviations, so when you use the same convention throughout, both forms give the same result. For the sums in the second form, the *N* or (*n* − 1) cancels entirely.
 
 **Easy steps (reusing the sums above):**
 

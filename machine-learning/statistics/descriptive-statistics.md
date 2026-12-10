@@ -279,6 +279,62 @@ If you land between two ranks, many tools average the two neighbors. For learnin
 
 **Same idea as center:** mean ↔ SD; median ↔ IQR. Match the pair to the shape of the data.
 
+## Z-scores (standardization)
+
+A **z-score** says how many standard deviations a value sits above or below the mean. It puts values from different scales on the same footing.
+
+**Formula:**
+
+- Sample: z = (x − x̄) / s
+- Population: z = (x − μ) / σ
+
+**Easy steps:**
+
+1. Subtract the mean from the value.
+2. Divide by the standard deviation.
+3. Read the sign and size: 0 is at the mean, positive is above it, negative is below it.
+
+**Worked example:** scores A = {2, 4, 4, 4, 5, 5, 7, 9}, with x̄ = 5 and s ≈ 2.14.
+
+| x | x − 5 | z |
+| --- | --- | --- |
+| 2 | −3 | −1.40 |
+| 4 | −1 | −0.47 (three rows) |
+| 5 | 0 | 0.00 (two rows) |
+| 7 | 2 | 0.94 |
+| 9 | 4 | 1.87 |
+
+**Two checks:** the z-scores always sum to 0, and their squares sum to *n* − 1. Here, the squares sum to about 7.0, which matches *n* − 1 = 7.
+
+**Reading the size** (for roughly bell-shaped data):
+
+| \|z\| | Meaning | Share of normal data beyond this (both sides) |
+| --- | --- | --- |
+| Up to 1 | Typical | About 32% |
+| 2 or more | Unusual | About 5% |
+| 3 or more | Very unusual | About 0.3% |
+
+These cutoffs match the 68–95–99.7 rule from the standard deviation section.
+
+**Example: comparing across scales.** Math score 85 (mean 70, SD 10) gives z = **+1.5**. English score 78 (mean 65, SD 20) gives z = **+0.65**. The math score is further above its class average, so it is the relatively stronger result.
+
+**Properties:**
+
+- After standardizing, the mean is 0 and the SD is 1.
+- z-scores are unitless. Converting centimeters to meters does not change them.
+- A z-score is not a percentile unless the data are roughly normal. Then you can look up the percentile from a standard normal table.
+
+| | |
+| --- | --- |
+| **Use when** | Comparing values measured on different scales; flagging unusual values in roughly symmetric data; standardizing features for models |
+| **Avoid when** | Data are strongly skewed or have heavy tails (the mean and SD are pulled by extremes, so use a robust version based on the median and MAD); the sample is small (the mean and SD are unstable) |
+
+**Link to correlation:** Pearson's r is the average product of z-scores, r = (1/(n − 1)) Σ zₓ z_y. That is why r is unitless and bounded between −1 and +1.
+
+**ML link (standardization):** scaling features to mean 0 and SD 1 is the same formula. Compute the mean and SD on the **training data only**, then apply those same values to the validation and test sets. Computing them on all the data leaks information from the test set. See the scaling tip in [`theory.md`](./theory.md).
+
+**Inference link:** the z-test uses z-scores to compare means or proportions with large samples. See [Theory](./theory.md) for the test table.
+
 ## Frequency, relative frequency, cumulative frequency
 
 Before means and SDs, count how often each value (or class/bin) appears. That count table is the base for bar charts, histograms, and many EDA checks.
@@ -409,7 +465,7 @@ Values outside the fences are **candidate outliers**. This is the same rule that
 
 ### Detect with z-scores (use with care)
 
-**Formula:** z = (x − x̄) / s. A common rule flags |z| > 3.
+**Formula:** z = (x − x̄) / s (see [Z-scores](#z-scores-standardization)). A common rule flags |z| > 3.
 
 **Caveat:** the mean and SD are themselves pulled by the outlier, so z-scores can miss it. For example, on the running data x̄ ≈ 15.1 and s ≈ 30.3, so 90 has z ≈ **2.47**, below 3, and is not flagged.
 
